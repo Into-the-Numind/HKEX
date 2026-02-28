@@ -1,6 +1,6 @@
 services:
   hkex-scraper:
-    image: ghcr.io/into-the-numind/hkex:latest
+    image: ${DOCKER_IMAGE}:latest
     container_name: hkex-scraper
     ports:
       - "8000:8000"

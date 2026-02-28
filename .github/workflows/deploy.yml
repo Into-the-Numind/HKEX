@@ -5,28 +5,24 @@ on:
     branches: [develop]
 
 env:
-  IMAGE: ghcr.io/into-the-numind/hkex
+  IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/hkex
 
 jobs:
   # ------------------------------------------------------------------
-  # Job 1: 构建 Docker 镜像并推送到 GitHub Container Registry
+  # Job 1: 构建 Docker 镜像并推送到 Docker Hub
   # ------------------------------------------------------------------
   build-and-push:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Login to GitHub Container Registry
+      - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -65,17 +61,20 @@ jobs:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.2.0
         env:
-          GHCR_TOKEN: ${{ secrets.GHCR_PAT }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
           IMAGE: ${{ env.IMAGE }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           password: ${{ secrets.SERVER_PASSWORD }}
-          envs: GHCR_TOKEN,IMAGE
+          envs: DOCKERHUB_USERNAME,DOCKERHUB_TOKEN,IMAGE
           script: |
             cd ~/hkex
-            # 登录 ghcr.io 拉取私有镜像
-            echo "$GHCR_TOKEN" | docker login ghcr.io -u github --password-stdin
+            # 登录 Docker Hub
+            echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+            # 写入 .env 供 docker-compose.yml 读取镜像名
+            echo "DOCKER_IMAGE=$IMAGE" > .env
             # 确保 bind mount 的文件存在（首次部署时）
             [ -f scraped_records.json ] || echo '{}' > scraped_records.json
             docker pull $IMAGE:latest
