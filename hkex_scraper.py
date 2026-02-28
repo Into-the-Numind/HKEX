@@ -48,7 +48,8 @@ _session = requests.Session()
 BASE_DIR = Path(__file__).resolve().parent
 DOWNLOADS_DIR = BASE_DIR / "downloads"
 OUTPUT_DIR = BASE_DIR / "output"
-RECORDS_FILE = BASE_DIR / "scraped_records.json"
+DATA_DIR = Path(os.environ.get("DATA_DIR", str(BASE_DIR)))
+RECORDS_FILE = DATA_DIR / "scraped_records.json"
 
 # API 端点
 URL_NEW_LISTINGS = (

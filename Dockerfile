@@ -29,7 +29,7 @@ COPY app.py hkex_scraper.py ./
 COPY --from=frontend-build /build/dist ./frontend/dist
 
 # 创建数据目录
-RUN mkdir -p downloads output
+RUN mkdir -p downloads output data
 
 EXPOSE 8000
 

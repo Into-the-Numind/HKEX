@@ -75,8 +75,6 @@ jobs:
             echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
             # 写入 .env 供 docker-compose.yml 读取镜像名
             echo "DOCKER_IMAGE=$IMAGE" > .env
-            # 确保 bind mount 的文件存在（首次部署时）
-            [ -f scraped_records.json ] || echo '{}' > scraped_records.json
             docker pull $IMAGE:latest
             docker compose up -d --force-recreate
             docker image prune -f

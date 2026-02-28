@@ -7,11 +7,13 @@ services:
     volumes:
       - hkex-downloads:/app/downloads
       - hkex-output:/app/output
-      - ./scraped_records.json:/app/scraped_records.json
+      - hkex-data:/app/data
     environment:
       - CORS_ORIGINS=*
+      - DATA_DIR=/app/data
     restart: unless-stopped
 
 volumes:
   hkex-downloads:
   hkex-output:
+  hkex-data:
