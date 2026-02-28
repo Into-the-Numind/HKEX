@@ -1,0 +1,17 @@
+services:
+  hkex-scraper:
+    image: ghcr.io/into-the-numind/hkex:latest
+    container_name: hkex-scraper
+    ports:
+      - "8000:8000"
+    volumes:
+      - hkex-downloads:/app/downloads
+      - hkex-output:/app/output
+      - ./scraped_records.json:/app/scraped_records.json
+    environment:
+      - CORS_ORIGINS=*
+    restart: unless-stopped
+
+volumes:
+  hkex-downloads:
+  hkex-output:
